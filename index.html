@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700;800&family=JetBrains+Mono:wght@400;700&display=swap">
-<script>window.STAGEBOOK_VERSION = "2026-11-16.00c48f";</script>
+<script>window.STAGEBOOK_VERSION = "2026-12-16.d11fa5";</script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -2486,6 +2486,7 @@ function renderPerform() {
       ${song.tabUrl ? `<a class="btn sm" href="${esc(song.tabUrl)}" target="_blank" rel="noopener">Tab ↗</a>` : ""}
       ${song.pdf && song.view === "pdf" ? `<button class="btn sm" data-act="twoup" aria-pressed="${!!state.prefs.twoUp}">Two pages</button>` : ""}
       <button class="btn sm" data-act="markup" aria-pressed="${state.markup}">Markup</button>` : ""}
+      ${song ? `<button class="btn sm" data-act="perf-edit" title="Edit this song, then come back to the set">Edit</button>` : ""}
       <button class="btn sm" data-act="focus">Full screen</button>
       <button class="btn sm" data-act="perf-list">Set list</button>
     </div>
@@ -2701,7 +2702,9 @@ document.addEventListener("click", e => {
     case "new-song": { const s = newSong(); if (state.tag) s.tags = [state.tag]; state.songs.set(s.id, s); go({ view: "edit", id: s.id }); break; }
     case "open-song": go({ view: "song", id: el.dataset.id }); break;
     case "edit-song": go({ view: "edit", id: r.id }); break;
-    case "done-edit": { const id = r.id; finishEdit(); go({ view: state.songs.has(id) ? "song" : "songs", id }); break; }
+    case "perf-edit": if (song) go({ view: "edit", id: song.id, back: { view: "perform", setId: r.setId, idx: r.idx || 0 } }); break;
+    /* Done returns to where editing started: the song, or the same spot in the set. */
+    case "done-edit": { const id = r.id, back = r.back; finishEdit(); go(back && state.songs.has(id) ? back : { view: state.songs.has(id) ? "song" : "songs", id }); break; }
     case "delete-song": {
       const s = state.songs.get(r.id);
       if (setsContaining(s.id).length) showDeleteWarning(s); else deleteSong(s);
